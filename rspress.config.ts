@@ -13,6 +13,7 @@ const bundleStats = distExists
 
 export default defineConfig({
   root: 'docs',
+  base: Bun.env.DOCS_BASE ?? '/',
   route: {
     exclude: ['components/**'],
   },

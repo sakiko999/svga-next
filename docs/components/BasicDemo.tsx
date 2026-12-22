@@ -1,3 +1,4 @@
+import { withBase } from '@rspress/core/runtime'
 import { useEffect, useRef, useState } from 'react'
 import type { Player, PlayerState, SvgaAsset } from '@anontokyo/svga-next'
 import './demo.css'
@@ -48,7 +49,7 @@ export function BasicDemo() {
         setProgress(e.progress)
       })
       try {
-        const asset = await player.load(url)
+        const asset = await player.load(withBase(url))
         if (disposed) return
         setInfo({
           width: asset.width,

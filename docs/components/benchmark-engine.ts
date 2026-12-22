@@ -1,3 +1,4 @@
+import { withBase } from '@rspress/core/runtime'
 import { inflateZlib } from '../../src/parser/inflate'
 import VideoEntity from '../../src/parser/video-entity'
 import render from '../../src/player/offscreen.canvas.render'
@@ -75,7 +76,7 @@ export function detectEnv(): EnvInfo {
 export async function loadBuiltinAssets(): Promise<BenchAssetInput[]> {
   const list: BenchAssetInput[] = []
   for (const item of BUILTIN_ASSETS) {
-    const buffer = await (await fetch(item.url)).arrayBuffer()
+    const buffer = await (await fetch(withBase(item.url))).arrayBuffer()
     list.push({ name: item.name, buffer })
   }
   return list

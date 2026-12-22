@@ -1,3 +1,4 @@
+import { withBase } from '@rspress/core/runtime'
 import { useEffect, useRef, useState } from 'react'
 import type {
   FillMode,
@@ -30,7 +31,7 @@ export function PlaybackControlDemo() {
     if (canvases.some((c) => !c)) return
 
     import('@anontokyo/svga-next').then(async ({ loadSvga, Player }) => {
-      const asset = await loadSvga('/svga/angel.svga')
+      const asset = await loadSvga(withBase('/svga/angel.svga'))
       if (disposed) {
         asset.dispose()
         return
@@ -76,7 +77,7 @@ export function PlaybackControlDemo() {
         const { Player } = await import('@anontokyo/svga-next')
         if (!mountedRef.current || audioRunIdRef.current !== runId) return
         const player = new Player(canvas, { loop: 1, muted })
-        await player.load('/svga/readygo.svga')
+        await player.load(withBase('/svga/readygo.svga'))
         if (!mountedRef.current || audioRunIdRef.current !== runId) {
           player.destroy()
           return

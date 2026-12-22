@@ -1,3 +1,4 @@
+import { withBase } from '@rspress/core/runtime'
 import type { SvgaAsset, SvgaLoader } from '@anontokyo/svga-next'
 import {
   type BenchAssetInput,
@@ -347,7 +348,7 @@ export async function runStressBench(
         })
         if (params.sharedLoader) {
           const shared = item.isLocal ? sharedLocal.get(item.name) : undefined
-          await p.load(shared ?? `/svga/${item.name}`)
+          await p.load(shared ?? withBase(`/svga/${item.name}`))
         } else {
           await p.load(item.buffer)
         }

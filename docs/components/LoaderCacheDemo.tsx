@@ -1,3 +1,4 @@
+import { withBase } from '@rspress/core/runtime'
 import { useEffect, useRef, useState } from 'react'
 import type { Player, SvgaLoader } from '@anontokyo/svga-next'
 import './demo.css'
@@ -69,7 +70,7 @@ export function LoaderCacheDemo() {
           pauseWhenHidden: true,
         })
         try {
-          await player.load(url)
+          await player.load(withBase(url))
         } catch {
           player.destroy()
           return
@@ -97,7 +98,7 @@ export function LoaderCacheDemo() {
     abortRef.current?.abort()
     const controller = new AbortController()
     abortRef.current = controller
-    const req = loader.load('/svga/story.svga', {
+    const req = loader.load(withBase('/svga/story.svga'), {
       cacheKey: `abort-${Date.now()}`,
       signal: controller.signal,
     })

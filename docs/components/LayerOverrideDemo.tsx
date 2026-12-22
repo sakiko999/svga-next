@@ -1,3 +1,4 @@
+import { withBase } from '@rspress/core/runtime'
 import { useEffect, useRef, useState } from 'react'
 import type { DynamicFit, Player, SvgaAsset } from '@anontokyo/svga-next'
 import './demo.css'
@@ -42,7 +43,7 @@ export function LayerOverrideDemo() {
     if (!canvas) return
 
     import('@anontokyo/svga-next').then(async ({ loadSvga, Player }) => {
-      const asset = await loadSvga('/svga/kingset.svga')
+      const asset = await loadSvga(withBase('/svga/kingset.svga'))
       if (disposed) {
         asset.dispose()
         return
@@ -142,7 +143,7 @@ export function LayerOverrideDemo() {
         <canvas ref={canvasRef} />
         <video
           ref={videoRef}
-          src="/svga/flower.webm"
+          src={withBase('/svga/flower.webm')}
           autoPlay
           loop
           muted
