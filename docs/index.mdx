@@ -1,0 +1,25 @@
+---
+pageType: home
+
+hero:
+  name: svga-next
+  text: 现代 SVGA Web 播放器
+  tagline: 零运行时依赖 · 不可变资产与无损图层覆写 · 并发去重与双层缓存
+  actions:
+    - theme: brand
+      text: 快速开始
+      link: /guide/getting-started
+    - theme: alt
+      text: API 参考
+      link: /api/reference
+
+features:
+  - title: 零运行时依赖
+    details: 原生 DecompressionStream('deflate') 解压配合极简 JS 兜底，手写 protobuf 解码与 Path2D 缓存渲染，单文件 ESM 产物。
+  - title: 不可变 SvgaAsset
+    details: 内部状态与渲染数据通过 WeakMap 隔离，多个 Player 可安全共享同一份资产，按引用计数延迟释放显存。
+  - title: 无损图层覆写
+    details: Player 实例级支持 setOverrides / setHidden / setImage / setDynamic，不破坏原资源，变动时自动失效帧缓存。
+  - title: SvgaLoader 双层缓存
+    details: 内置并发请求去重（独立取消单个 AbortSignal）、LRU 内存缓存与原始二进制 IndexedDB 持久化缓存。
+---

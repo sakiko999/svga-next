@@ -1,0 +1,92 @@
+name: Publish Package
+
+on:
+  push:
+    tags:
+      - 'v*'
+      - '[0-9]*'
+  release:
+    types:
+      - published
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: npm-publish-${{ github.event.release.tag_name || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish to npm
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.release.tag_name || github.ref }}
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.5.0
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Read package metadata
+        id: package
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          name="$(bun -e "console.log(require('./package.json').name)")"
+          version="$(bun -e "console.log(require('./package.json').version)")"
+          dist_tag="$(bun -e "console.log(require('./package.json').version.includes('-') ? 'next' : 'latest')")"
+
+          if [ "${GITHUB_EVENT_NAME}" != "workflow_dispatch" ]; then
+            tag="${GITHUB_REF_NAME}"
+            if [ "${GITHUB_EVENT_NAME}" = "release" ]; then
+              tag="${{ github.event.release.tag_name }}"
+            fi
+
+            if [ "$tag" != "$version" ] && [ "$tag" != "v$version" ]; then
+              echo "::error::Git tag '$tag' must match package.json version '$version' (expected '$version' or 'v$version')."
+              exit 1
+            fi
+          fi
+
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "dist_tag=$dist_tag" >> "$GITHUB_OUTPUT"
+
+      - name: Check
+        run: bun run check
+
+      - name: Build
+        run: bun run build
+
+      - name: Check package contents
+        run: bun pm pack --dry-run --ignore-scripts
+
+      - name: Check npm version
+        id: npm
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          if bun info "${{ steps.package.outputs.name }}@${{ steps.package.outputs.version }}" version --registry https://registry.npmjs.org >/dev/null 2>&1; then
+            echo "published=true" >> "$GITHUB_OUTPUT"
+            echo "Version ${{ steps.package.outputs.version }} is already published; skipping npm publish."
+          else
+            echo "published=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Publish to npm
+        if: steps.npm.outputs.published != 'true'
+        env:
+          NPM_CONFIG_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: bun publish --access public --tag "${{ steps.package.outputs.dist_tag }}" --registry https://registry.npmjs.org --ignore-scripts

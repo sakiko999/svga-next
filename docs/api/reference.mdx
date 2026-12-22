@@ -1,0 +1,46 @@
+# API Reference
+
+完整类型声明发布于 `dist/svga-next.d.ts`。
+
+## 顶层导出
+
+| 导出 | 类型 | 说明 |
+| --- | --- | --- |
+| `Player` | Class | Canvas 播放控制与实例级图层覆写 |
+| `SvgaLoader` | Class | 请求去重、LRU 内存缓存与 `SvgaCache` 托管 |
+| `loadSvga(url, options?)` | Function | 基于原生 `fetch` 加载并解析 SVGA |
+| `parseSvga(input, options?)` | Function | 从 `ArrayBuffer` / `Uint8Array` / `Blob` 解析 SVGA |
+| `terminateParser()` | Function | 终止惰性共享的解析 Worker |
+| `SvgaCache` | Class | IndexedDB 原始二进制缓存（库名 `'svga-next'`） |
+
+## `SvgaAsset`（只读）
+
+- `version: string`
+- `width: number` / `height: number`
+- `fps: number` / `frames: number` / `duration: number`（ms）
+- `imageKeys: readonly string[]`
+- `dispose(): void`
+
+## `Player`
+
+- 属性：`container`、`state`（`'idle' | 'playing' | 'paused' | 'stopped'`）、`currentFrame`、`progress`（`0..1`）、`asset`
+- 播放：`load(source, options?)`、`configure(partial)`、`play()`、`pause()`、`stop()`、`seek(frame, render?)`、`clear()`、`destroy()`
+- 覆写：`setOverrides(overrides)`、`clearOverrides()`、`setHidden(key, hidden)`、`setImage(key, source | null)`、`setDynamic(key, element | null)`
+- 事件：`on(event, handler) => unsubscribe`、`off(event, handler)`，事件包括 `'play' | 'pause' | 'stop' | 'end' | 'clear' | 'frame' | 'error'`
+
+## `SvgaLoader`
+
+- `new SvgaLoader({ cache?, maxMemoryEntries?, decodeImages?, requestInit? })`
+- `load(url, options?)` / `parse(input, options?)` / `preload(urls, options?)`
+- `get(key)` / `evict(key)` / `clearMemory()` / `clearCache()` / `destroy()`
+
+## `SvgaCache`
+
+- `SvgaCache.isSupported(): boolean`
+- `get(key)` / `set(key, data)` / `delete(key)` / `clear()` / `close()`
+
+## 声明与协议
+
+本项目使用了 [svga-web](https://github.com/Naeemo/svga-web)（MIT License）的源代码（其最初源自 [SVGAPlayer-Web-Lite](https://github.com/svga/SVGAPlayer-Web-Lite)），并在此基础上独立重构与演进。
+
+MIT License。

@@ -1,0 +1,66 @@
+{
+  "name": "@anontokyo/svga-next",
+  "version": "0.1.0",
+  "packageManager": "bun@1.5.0",
+  "engines": {
+    "bun": ">=1.5.0"
+  },
+  "description": "A zero-dependency, modern SVGA player for the Web.",
+  "homepage": "https://github.com/sakiko999/svga-next#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sakiko999/svga-next.git"
+  },
+  "bugs": {
+    "url": "https://github.com/sakiko999/svga-next/issues"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org"
+  },
+  "keywords": [
+    "svga",
+    "svga-player",
+    "canvas",
+    "animation",
+    "typescript",
+    "webp"
+  ],
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "module": "./dist/svga-next.js",
+  "exports": {
+    ".": {
+      "types": "./dist/svga-next.d.ts",
+      "import": "./dist/svga-next.js"
+    }
+  },
+  "types": "./dist/svga-next.d.ts",
+  "scripts": {
+    "format": "bun fmt ./src ./docs/components",
+    "format:check": "bun fmt --check ./src ./docs/components",
+    "typecheck": "bun check --no-script",
+    "lint": "bun lint --no-script ./src ./docs/components",
+    "check": "bun run lint && bun run format:check && bun run typecheck",
+    "proto": "bun scripts/check-proto.mjs",
+    "prebuild": "bun run check",
+    "build": "bun --bun rslib build && bun scripts/emit-dts.mjs && bun check --no-script scripts/verify-dts.ts",
+    "docs:dev": "bun --bun rspress dev",
+    "docs:build": "bun --bun rspress build",
+    "docs:preview": "bun --bun rspress preview",
+    "prepublishOnly": "bun run build",
+    "bench": "bun benchmarks/cpu-bench.mjs",
+    "bench:browser": "bun benchmarks/browser-bench.mjs",
+    "svga:webp": "bun scripts/svga-to-webp.mjs"
+  },
+  "author": "zhh",
+  "license": "MIT",
+  "devDependencies": {
+    "@rslib/core": "^1.1.3",
+    "@rspress/core": "^2.2.0",
+    "@types/offscreencanvas": "^2019.6.4",
+    "sharp": "^0.35.6"
+  }
+}

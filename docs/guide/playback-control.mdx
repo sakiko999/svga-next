@@ -1,0 +1,39 @@
+# 播放控制与音频
+
+import { PlaybackControlDemo } from '../components/PlaybackControlDemo'
+
+## 配置项
+
+`new Player(target, options)` 与 `player.configure(partial)` 使用同一组选项；`configure()` 采用**局部合并**，不会重置未传字段：
+
+```ts
+player.configure({
+  loop: 1, // 默认 1；true 或 Infinity 无限循环
+  fillMode: 'forwards', // 'forwards' | 'backwards' | 'none'
+  direction: 'forward', // 'forward' | 'reverse'
+  startFrame: 0,
+  endFrame: undefined, // undefined 表示最后一帧
+  cacheFrames: false,
+  pauseWhenHidden: false, // 离屏跳过渲染（IntersectionObserver）
+  useWorkerTimer: false, // 后台标签页防节流 Worker 定时器
+  muted: false,
+})
+```
+
+## 事件与跳转
+
+```ts
+const off = player.on('frame', ({ frame, progress }) => {
+  // progress 范围为 0..1
+  console.log(frame, progress)
+})
+
+player.seek(30) // 跳至第 30 帧并立即重绘
+off() // 取消订阅
+```
+
+## 在线示例
+
+三个 `Player` 共享同一个 `SvgaAsset`，对比 `backwards` / `forwards` / `none` 结束态；下方支持测试带内嵌音频素材及 `muted` 开关：
+
+<PlaybackControlDemo />

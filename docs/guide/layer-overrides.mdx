@@ -1,0 +1,36 @@
+# 图层覆写与动态元素
+
+import { LayerOverrideDemo } from '../components/LayerOverrideDemo'
+
+`SvgaAsset` 是严格只读的不可变对象，所有图层替换、动态元素挂载与显隐开关都收口在 `Player` 实例上。
+
+- **不污染原资源**：多个 `Player` 可以共享同一份 `SvgaAsset`，各自独立显示不同的头像、昵称或角标。
+- **整层隐藏**：`setHidden(key, true)` 会一并跳过图片、动态元素与该图层上的矢量图形。
+- **自动失效帧缓存**：任意覆写变动都会自动清理 `cacheFrames` 缓存，避免渲染旧帧。
+
+## 声明式与单点切换
+
+```ts
+// 每次播放前声明式设置（会自动清空上一轮残留）
+player.setOverrides({
+  hidden: ['vip_badge'],
+  images: { avatar: avatarImg },
+  dynamics: {
+    banner: textCanvas,
+    99: { source: videoEl, fit: 'contain' },
+  },
+})
+player.play()
+
+// 单点切换
+player.setHidden('vip_badge', false)
+player.setImage('avatar', null)
+player.setDynamic('banner', null)
+
+// 恢复模板默认状态
+player.clearOverrides()
+```
+
+## 在线示例
+
+<LayerOverrideDemo />

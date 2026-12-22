@@ -1,0 +1,28 @@
+# 快速开始
+
+import { BasicDemo } from '../components/BasicDemo'
+
+## 安装
+
+`svga-next` 是零运行时依赖的 ESM-only 包（开发环境要求 Bun `>= 1.5.0`）：
+
+```sh
+bun add @anontokyo/svga-next
+# npm i @anontokyo/svga-next
+```
+
+> `loadSvga()` 直接使用原生 `fetch`，不内置降级补丁。如需自定义网络层或兼容老环境，请自行获取二进制后传给 `parseSvga(buffer)`。
+
+## 最简用法
+
+```ts
+import { Player } from '@anontokyo/svga-next'
+
+const player = new Player('#canvas', { loop: 1 })
+await player.load('/svga/angel.svga')
+player.play()
+```
+
+## 在线示例
+
+<BasicDemo />

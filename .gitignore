@@ -1,0 +1,6 @@
+node_modules
+dist/
+doc_build/
+benchmarks/.cache/
+.idea/
+.DS_Store

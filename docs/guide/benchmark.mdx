@@ -1,0 +1,31 @@
+# 性能基准
+
+import { BenchmarkDemo } from '../components/BenchmarkDemo'
+
+所有指标均在当前浏览器**实时跑分测量**（包体积在文档构建时从真实 `dist/svga-next.js` 计算，勾选对比后会从 CDN 实时拉取并测量 `svga-web@2.4.4` 与 `svga.lite@1.6.1` 的体积与跑分）：
+
+- **引擎基准**：实时对比原生 `DecompressionStream('deflate')` 与内置 `inflateZlib` JS 兜底（含字节级一致性校验）、`decodeMovie` / `VideoEntity` 吞吐及 Mock Canvas2D 单帧 CPU 耗时（`µs/frame`）。
+- **单资源基准**：逐素材测量 `parse` / `mount` / `TTFF`（3 轮中位数）与确定性全帧 `render` 耗时；支持上传或拖放本地 `.svga` 文件实时测试。
+- **15 实例压测（3s）**：并发启动 15 个 `Player`，实时采集 `requestAnimationFrame` 帧间隔与内存；支持同屏对比 `svga-next`、`svga-web@2.4.4` 与 `svga.lite@1.6.1`。
+
+<BenchmarkDemo />
+
+## 本地 CLI 基准
+
+```sh
+# CPU 基准（含 inflateZlib 字节级校验、protobuf 解码与 mock Canvas2D 渲染）
+bun run bench
+
+# 真实 Chromium / Thorium / Edge CDP 基准（需先 bun run build）
+bun run bench:browser
+
+# 可选参数
+bun run bench:browser -- --throttle 6
+bun run bench:browser -- --compare-web
+bun run bench:browser -- --compare-lite
+bun run bench:browser -- --svga path/to/animation.svga
+bun run bench:browser -- --browser path/to/chrome.exe
+
+# SVGA 资源优化（无损裁剪 / 去重 / 删死图 + WebP）
+bun run svga:webp input.svga output.svga --lossless
+```
