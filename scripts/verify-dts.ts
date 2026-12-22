@@ -1,9 +1,12 @@
 /**
- * Compile-time check asserting dist/svga-next.d.ts matches src/index.ts.
+ * Compile-time check asserting dist/svga-next.d.ts matches src/index.ts
+ * and dist/optimizer.d.ts matches src/optimizer/index.ts.
  */
 
+import type * as DistOpt from '../dist/optimizer'
 import type * as Dist from '../dist/svga-next'
 import type * as Src from '../src/index'
+import type * as SrcOpt from '../src/optimizer/index'
 
 type Equal<A, B> =
   (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2
@@ -135,7 +138,36 @@ type _assertPlayerEventHandler = Assert<
 >
 type _assertSvgaSource = Assert<Equal<Src.SvgaSource, Dist.SvgaSource>>
 
+type _assertOptExportKeys = Assert<
+  Equal<keyof typeof SrcOpt, keyof typeof DistOpt>
+>
+type _assertOptimizeSvga = Assert<
+  Equal<typeof SrcOpt.optimizeSvga, typeof DistOpt.optimizeSvga>
+>
+type _assertOptimizeSvgaFile = Assert<
+  Equal<typeof SrcOpt.optimizeSvgaFile, typeof DistOpt.optimizeSvgaFile>
+>
+type _assertOptimizeImageFormat = Assert<
+  Equal<SrcOpt.OptimizeImageFormat, DistOpt.OptimizeImageFormat>
+>
+type _assertOptimizeOptions = Assert<
+  Equal<SrcOpt.OptimizeOptions, DistOpt.OptimizeOptions>
+>
+type _assertOptimizeStats = Assert<
+  Equal<SrcOpt.OptimizeStats, DistOpt.OptimizeStats>
+>
+type _assertOptimizeResult = Assert<
+  Equal<SrcOpt.OptimizeResult, DistOpt.OptimizeResult>
+>
+
 export type {
+  _assertOptExportKeys,
+  _assertOptimizeImageFormat,
+  _assertOptimizeOptions,
+  _assertOptimizeResult,
+  _assertOptimizeStats,
+  _assertOptimizeSvga,
+  _assertOptimizeSvgaFile,
   _assertAssetLoader,
   _assertCacheCtor,
   _assertCacheInstance,

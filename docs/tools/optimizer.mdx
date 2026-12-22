@@ -1,0 +1,145 @@
+# 资源优化
+
+import { OptimizerDemo } from '../components/OptimizerDemo'
+
+`@anontokyo/svga-next/optimizer` 是独立子路径导出，用于在构建或脚本环境中压缩 SVGA v2 文件。它与主入口 `@anontokyo/svga-next` 完全隔离，浏览器播放端仍保持零运行时依赖。
+
+## 在线体验与对比
+
+下方演示在浏览器内直接复用同一套 7 步优化管线（WebP/PNG 使用浏览器 Canvas + `CompressionStream`，AVIF 按需加载单线程 `@jsquash/avif` WASM 编码器；Node / Bun 模块使用 `sharp` + zlib level 9），并实时对比优化前后的文件体积、解码像素与渲染性能。在线演示默认选择 `webp` 以便直观对比，也可切换为空（保留原格式）或 `avif`。
+
+<OptimizerDemo />
+
+## 安装
+
+`sharp` 为可选 peer dependency（`>=0.33.0`），仅在调用优化器时通过动态 `import('sharp')` 按需加载。优化器内部使用 Bun 原生 API（`Bun.inflateSync`、`Bun.deflateSync`、`Bun.CryptoHasher`、`Bun.file`、`Bun.write`），请确保运行环境为 Bun `>= 1.5.0`。
+
+```sh
+bun add @anontokyo/svga-next
+bun add -d sharp
+```
+
+未安装 `sharp` 时调用 `optimizeSvga` / `optimizeSvgaFile` 会抛出明确错误，不会影响主入口的正常使用。
+
+## 7 步优化流水线
+
+1. **删除死图**：移除未被引用或全帧透明度 `< 0.05` 的图片资源（保留 `audioKeys`、`matteKeys` 与可见 sprite 引用的资源）。
+2. **字节去重**：按 SHA-1 哈希合并字节完全相同的图片，并重写对应 sprite 的 `imageKey` 与 `matteKey`。
+3. **清理透明像素 RGB**：将 `alpha === 0` 像素的 RGB 通道归零，消除隐藏噪点提升压缩率。
+4. **移除冗余 Alpha 通道**：整图所有像素 `alpha === 255` 时降为 3 通道 RGB 编码。
+5. **安全透明边裁剪**：裁剪透明外边距并保留 **1px 安全透明留白**（确保双线性缩放边缘与原图一致），同时精确补偿每帧 `transform` 矩阵的 `tx` / `ty`（自动跳过带 `matteKey`、`clipPath` 或矢量形状的图层）。
+6. **按目标格式编码与择小回退**：不传 `format` 时保留每张图片的原始格式（PNG / WebP / AVIF）；显式指定 `format: 'webp'` 或 `format: 'avif'` 时执行跨格式转换。默认开启 `keepSmaller: true`，任意 `format` 下若处理后体积大于原图均自动回退原图（不施加裁剪偏移）。
+7. **外层 zlib 重压**：使用标准 RFC 1950 zlib 头 + Adler-32 校验重新封装外层数据（默认 `zlibLevel: 9`）。
+
+## API 用法
+
+### 内存优化：`optimizeSvga`
+
+```ts
+import { optimizeSvga } from '@anontokyo/svga-next/optimizer'
+
+const raw = await Bun.file('./input.svga').arrayBuffer()
+const { data, stats } = await optimizeSvga(raw, {
+  format: 'webp', // 不传则保留每张图片原有格式；可选 'webp' | 'avif'
+  lossless: false,
+  quality: 80,
+  alphaQuality: 80,
+  trim: true,
+  zlibLevel: 9,
+})
+
+await Bun.write('./output.svga', data)
+console.log(
+  `节省 ${(stats.savedBytes / 1024).toFixed(1)} KB (${(stats.savedRatio * 100).toFixed(1)}%)`,
+)
+```
+
+### 文件优化：`optimizeSvgaFile`
+
+```ts
+import { optimizeSvgaFile } from '@anontokyo/svga-next/optimizer'
+
+// 不传 format 时保留图片原始类型，仅做死图清理、去重、裁剪与重压
+const stats = await optimizeSvgaFile('./input.svga', './output.svga')
+console.log(stats)
+```
+
+### 批量优化脚本
+
+```ts
+import { optimizeSvgaFile } from '@anontokyo/svga-next/optimizer'
+
+const files = ['angel.svga', 'kingset.svga', 'readygo.svga']
+for (const name of files) {
+  const s = await optimizeSvgaFile(`./raw/${name}`, `./public/svga/${name}`, {
+    format: 'avif',
+    quality: 65,
+  })
+  console.log(
+    `${name}: ${(s.inputBytes / 1024).toFixed(1)} KB -> ${(s.outputBytes / 1024).toFixed(1)} KB (-${(s.savedRatio * 100).toFixed(1)}%)`,
+  )
+}
+```
+
+## CLI 用法
+
+仓库内提供了封装 `optimizeSvgaFile` 的薄 CLI 脚本 `scripts/svga-optimize.mjs`：
+
+```sh
+# 默认保留每张图片的原始类型
+bun run svga:optimize input.svga output.svga
+
+# 显式转换为 WebP（无损）
+bun run svga:optimize input.svga output.svga --format webp --lossless
+
+# 显式转换为 WebP（有损并自定义质量、关闭裁剪）
+bun run svga:optimize input.svga output.svga --format webp --quality 75 --alpha-quality 85 --no-trim --zlib-level 9
+
+# 显式转换为 AVIF
+bun run svga:optimize input.svga output.svga -f avif --quality 65
+```
+
+| 参数 | 说明 | 默认值 |
+| --- | --- | --- |
+| `--format` / `-f` | 目标图片格式：`webp` \| `avif`（不传或传空则保留原格式） | 空（保留原格式） |
+| `--lossless` | 启用无损编码（`format` 为 `webp` 或 `avif` 时生效） | `false` |
+| `--quality <n>` | 有损编码质量（0–100，`format` 为 `webp` 或 `avif` 时生效） | `80` |
+| `--alpha-quality <n>` | 有损 WebP Alpha 通道质量（0–100，仅 `format=webp` 生效） | `80` |
+| `--no-trim` | 禁用透明边裁剪与矩阵补偿 | 启用裁剪 |
+| `--no-keep-smaller` | 禁用变大自动回退原图，强制保留目标格式输出 | 启用回退 |
+| `--zlib-level <n>` | 外层 zlib 压缩级别（0–9） | `9` |
+
+## `OptimizeOptions`
+
+| 字段 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `format` | `'webp' \| 'avif'` | — | 目标图片格式；不传保留原格式 |
+| `lossless` | `boolean` | `false` | 无损编码（`format` 为 `'webp'` 或 `'avif'` 时生效） |
+| `quality` | `number` | `80` | 有损质量（0–100，`format` 为 `'webp'` 或 `'avif'` 时生效） |
+| `alphaQuality` | `number` | `80` | 有损 WebP Alpha 质量（0–100，仅 `format: 'webp'` 生效） |
+| `trim` | `boolean` | `true` | 是否裁剪透明外边距（保留 1px 安全留白并补偿矩阵） |
+| `keepSmaller` | `boolean` | `true` | 处理后体积大于原图时自动回退原图（对任意 `format` 生效） |
+| `zlibLevel` | `number` | `9` | 外层 zlib 压缩级别（0–9） |
+
+## `OptimizeStats`
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `inputBytes` | `number` | 输入 SVGA 字节数 |
+| `outputBytes` | `number` | 输出 SVGA 字节数 |
+| `savedBytes` | `number` | 节省字节数（`inputBytes - outputBytes`） |
+| `savedRatio` | `number` | 节省比例（`0..1`） |
+| `prunedCount` | `number` | 删除的死图数量 |
+| `prunedBytes` | `number` | 删除的死图总字节数 |
+| `dedupedCount` | `number` | 去重合并的重复图片数量 |
+| `dedupedBytes` | `number` | 去重节省的总字节数 |
+| `opaqueStrippedCount` | `number` | 移除冗余 Alpha 通道的图片数量 |
+| `trimmedCount` | `number` | 实际执行裁剪的图片数量 |
+| `pngCount` | `number` | 最终输出为 PNG 的图片数量 |
+| `webpCount` | `number` | 最终输出为 WebP 的图片数量 |
+| `avifCount` | `number` | 最终输出为 AVIF 的图片数量 |
+| `imageCount` | `number` | 优化后保留的图片/音频条目数 |
+| `imageBeforeBytes` | `number` | 保留图片优化前总字节数 |
+| `imageAfterBytes` | `number` | 保留图片优化后总字节数 |
+| `originalPixels` | `number` | 处理的栅格图片解码总像素数（裁剪前） |
+| `outputPixels` | `number` | 处理的栅格图片解码总像素数（裁剪后） |

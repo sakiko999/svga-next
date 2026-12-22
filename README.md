@@ -9,7 +9,7 @@ A zero-dependency, modern [SVGA](http://svga.io/en/) player for the Web.
 - Zero runtime dependencies (native `DecompressionStream('deflate')` with tiny JS fallback + hand-written protobuf decoder).
 - Immutable `SvgaAsset` safe to share across multiple `Player` instances.
 - Per-player non-destructive layer overrides (`setOverrides`, `setHidden`, `setImage`, `setDynamic`).
-- PNG and WebP embedded image support with off-thread PNG decoding via inline Web Worker.
+- PNG, WebP, and AVIF embedded image support with off-thread PNG decoding via inline Web Worker.
 - Optional `SvgaLoader` for request deduplication, LRU in-memory asset cache, and automatic `SvgaCache` persistence.
 - Optional IndexedDB raw-binary cache (`SvgaCache`) decoupled from internal schema versions.
 - Standalone `.d.ts` declarations (`dist/svga-next.d.ts`) and ESM-only build (`dist/svga-next.js`).
@@ -161,6 +161,25 @@ player.play()
 
 Methods: `get(key)`, `set(key, data)`, `delete(key)`, `clear()`, `close()`, and static `SvgaCache.isSupported()`.
 
+### `@anontokyo/svga-next/optimizer`
+
+Optional subpath export for shrinking SVGA v2 assets (dead-image pruning, SHA-1 dedup, RGBA cleanup, 1px-padded trim with transform compensation, optional WebP/AVIF conversion, and outer zlib recompression). Requires optional peer dependency `sharp >= 0.33.0` and Bun `>= 1.5.0`; the main browser entry stays zero-dependency.
+
+```ts
+import { optimizeSvga, optimizeSvgaFile } from '@anontokyo/svga-next/optimizer'
+
+const stats = await optimizeSvgaFile('./input.svga', './output.svga', {
+  format: 'webp', // omit to preserve original PNG/WebP/AVIF; supports 'webp' | 'avif'
+  lossless: false,
+  quality: 80,
+  alphaQuality: 80,
+  trim: true,
+  zlibLevel: 9,
+})
+
+const { data } = await optimizeSvga(await Bun.file('./input.svga').arrayBuffer())
+```
+
 ## Development
 
 ```sh
@@ -187,8 +206,10 @@ bun run build
 bun run bench
 bun run bench:browser
 
-# Optimize SVGA assets (lossless trim/dedupe/prune + WebP)
-bun run svga:webp input.svga output.svga --lossless
+# Optimize SVGA assets (omit --format to preserve original; supports webp | avif)
+bun run svga:optimize input.svga output.svga
+bun run svga:optimize input.svga output.svga --format webp --lossless
+bun run svga:optimize input.svga output.svga --format avif --quality 65
 ```
 
 ## Attribution

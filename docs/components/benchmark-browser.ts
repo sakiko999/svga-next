@@ -123,7 +123,7 @@ export async function loadLegacyLib(name: LegacyLibName): Promise<{
   return entry
 }
 
-function stepFrames(
+export function stepFrames(
   start: () => void,
   canvas: HTMLCanvasElement,
   fps: number,

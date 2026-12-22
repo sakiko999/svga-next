@@ -10,6 +10,12 @@
         "@types/offscreencanvas": "^2019.6.4",
         "sharp": "^0.35.6",
       },
+      "peerDependencies": {
+        "sharp": ">=0.33.0",
+      },
+      "optionalPeers": [
+        "sharp",
+      ],
     },
   },
   "packages": {

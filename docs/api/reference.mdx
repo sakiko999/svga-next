@@ -39,6 +39,16 @@
 - `SvgaCache.isSupported(): boolean`
 - `get(key)` / `set(key, data)` / `delete(key)` / `clear()` / `close()`
 
+## 子路径导出：`@anontokyo/svga-next/optimizer`
+
+完整类型声明发布于 `dist/optimizer.d.ts`（依赖可选 peer dependency `sharp >= 0.33.0` 与 Bun 运行时 API，见[资源优化](/tools/optimizer)）。
+
+| 导出 | 类型 | 说明 |
+| --- | --- | --- |
+| `optimizeSvga(input, options?)` | Function | 优化内存中的 `ArrayBuffer` / `Uint8Array` SVGA 数据，返回 `{ data, stats }` |
+| `optimizeSvgaFile(inputPath, outputPath, options?)` | Function | 读取文件、执行优化并写入目标路径，返回 `OptimizeStats` |
+| `OptimizeImageFormat` / `OptimizeOptions` / `OptimizeStats` / `OptimizeResult` | Type | 优化参数与统计结果类型 |
+
 ## 声明与协议
 
 本项目使用了 [svga-web](https://github.com/Naeemo/svga-web)（MIT License）的源代码（其最初源自 [SVGAPlayer-Web-Lite](https://github.com/svga/SVGAPlayer-Web-Lite)），并在此基础上独立重构与演进。

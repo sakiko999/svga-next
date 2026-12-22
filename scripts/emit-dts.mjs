@@ -1,7 +1,7 @@
 /**
- * Generates dist/svga-next.d.ts from src/types.ts plus the public runtime API
- * declarations, keeping published types self-contained without leaking src/
- * or Global.d.ts module augmentations to consumers.
+ * Generates standalone dist/svga-next.d.ts and dist/optimizer.d.ts from the
+ * public type modules plus runtime API declarations, without leaking src/ or
+ * ambient declarations to consumers.
  */
 
 const typesSource = (
@@ -82,3 +82,26 @@ await Bun.write(
   `${typesSource}\n\n${runtimeDecls}\n`,
 )
 console.log('Emitted dist/svga-next.d.ts')
+
+const optimizerTypesSource = (
+  await Bun.file(new URL('../src/optimizer/types.ts', import.meta.url)).text()
+).trim()
+
+const optimizerDecls = `
+export declare function optimizeSvga(
+  input: ArrayBuffer | Uint8Array,
+  options?: OptimizeOptions,
+): Promise<OptimizeResult>
+
+export declare function optimizeSvgaFile(
+  inputPath: string,
+  outputPath: string,
+  options?: OptimizeOptions,
+): Promise<OptimizeStats>
+`.trim()
+
+await Bun.write(
+  new URL('../dist/optimizer.d.ts', import.meta.url),
+  `${optimizerTypesSource}\n\n${optimizerDecls}\n`,
+)
+console.log('Emitted dist/optimizer.d.ts')

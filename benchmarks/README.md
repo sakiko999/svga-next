@@ -22,11 +22,15 @@ bun run bench:browser -- --browser path/to/thorium.exe
 ## Asset Optimization Tool
 
 ```sh
-# Lossless prune + dedupe + RGB zeroing + opaque alpha strip + safe 1px-padded trim + WebP
-bun run svga:webp input.svga output.svga --lossless
+# Preserve original image format (omit --format)
+bun run svga:optimize input.svga output.svga
 
-# Lossy WebP (with lossy alpha channel)
-bun run svga:webp input.svga output.svga --quality 80 --alpha-quality 80
+# Lossless prune + dedupe + RGB zeroing + opaque alpha strip + safe 1px-padded trim + WebP
+bun run svga:optimize input.svga output.svga --format webp --lossless
+
+# Lossy WebP (with lossy alpha channel) or AVIF
+bun run svga:optimize input.svga output.svga --format webp --quality 80 --alpha-quality 80
+bun run svga:optimize input.svga output.svga --format avif --quality 65
 ```
 
 ## Recorded Baseline (Thorium `Chrome/159.0.8154.74`)

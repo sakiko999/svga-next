@@ -2,6 +2,8 @@
 
 import { BenchmarkDemo } from '../components/BenchmarkDemo'
 
+## 在线实时跑分
+
 所有指标均在当前浏览器**实时跑分测量**（包体积在文档构建时从真实 `dist/svga-next.js` 计算，勾选对比后会从 CDN 实时拉取并测量 `svga-web@2.4.4` 与 `svga.lite@1.6.1` 的体积与跑分）：
 
 - **引擎基准**：实时对比原生 `DecompressionStream('deflate')` 与内置 `inflateZlib` JS 兜底（含字节级一致性校验）、`decodeMovie` / `VideoEntity` 吞吐及 Mock Canvas2D 单帧 CPU 耗时（`µs/frame`）。
@@ -26,6 +28,7 @@ bun run bench:browser -- --compare-lite
 bun run bench:browser -- --svga path/to/animation.svga
 bun run bench:browser -- --browser path/to/chrome.exe
 
-# SVGA 资源优化（无损裁剪 / 去重 / 删死图 + WebP）
-bun run svga:webp input.svga output.svga --lossless
+# SVGA 资源优化（不传 --format 保留原格式；支持 webp / avif）
+bun run svga:optimize input.svga output.svga --format webp --lossless
+bun run svga:optimize input.svga output.svga --format avif --quality 65
 ```

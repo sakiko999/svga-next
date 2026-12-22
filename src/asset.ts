@@ -235,7 +235,7 @@ export async function prepareAssetImages(
         Object.entries(internal.images).map(async ([key, item]) => {
           if (!(item instanceof ArrayBuffer)) return
           const type = getImageMimeType(
-            new Uint8Array(item, 0, Math.min(item.byteLength, 12)),
+            new Uint8Array(item, 0, Math.min(item.byteLength, 64)),
           )
           if (!type) return
           const img = await decodeImage(item, type)

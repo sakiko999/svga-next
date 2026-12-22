@@ -1,6 +1,8 @@
 {
   "compilerOptions": {
     "target": "es2015",
+    "module": "esnext",
+    "moduleResolution": "bundler",
     "strict": true,
     "noImplicitAny": true,
     "strictNullChecks": true,

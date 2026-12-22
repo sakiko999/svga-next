@@ -9,7 +9,7 @@
 - 零运行时依赖（原生 `DecompressionStream('deflate')` + 内置极简 JS 解压兜底 + 手写 protobuf 解码）。
 - 不可变 `SvgaAsset`，支持安全地在多个 `Player` 间共享。
 - 实例级无损图层覆写（`setOverrides`、`setHidden`、`setImage`、`setDynamic`），不污染原资源。
-- 支持内嵌 PNG / WebP 图片，PNG 默认在 inline Web Worker 中离屏解码。
+- 支持内嵌 PNG / WebP / AVIF 图片，PNG 默认在 inline Web Worker 中离屏解码。
 - 内置可选 `SvgaLoader`，统一管理并发请求去重、LRU 内存缓存与持久化 `SvgaCache`。
 - 可选 IndexedDB 原始二进制缓存（`SvgaCache`），与内部数据结构和版本号解耦。
 - 仅发布 ESM 产物（`dist/svga-next.js`）与独立类型声明（`dist/svga-next.d.ts`）。
@@ -161,6 +161,25 @@ player.play()
 
 方法：`get(key)`、`set(key, data)`、`delete(key)`、`clear()`、`close()` 及静态方法 `SvgaCache.isSupported()`。
 
+### `@anontokyo/svga-next/optimizer`
+
+独立子路径导出，用于压缩 SVGA v2 资源（删除死图、SHA-1 去重、透明像素清理、1px 安全留白裁剪与矩阵补偿、可选 WebP/AVIF 转换及外层 zlib 重压）。需安装可选 peer dependency `sharp >= 0.33.0` 并运行于 Bun `>= 1.5.0`，主入口保持零依赖。
+
+```ts
+import { optimizeSvga, optimizeSvgaFile } from '@anontokyo/svga-next/optimizer'
+
+const stats = await optimizeSvgaFile('./input.svga', './output.svga', {
+  format: 'webp', // 不传则保留原有 PNG/WebP/AVIF 格式；可选 'webp' | 'avif'
+  lossless: false,
+  quality: 80,
+  alphaQuality: 80,
+  trim: true,
+  zlibLevel: 9,
+})
+
+const { data } = await optimizeSvga(await Bun.file('./input.svga').arrayBuffer())
+```
+
 ## 开发
 
 ```sh
@@ -187,8 +206,10 @@ bun run build
 bun run bench
 bun run bench:browser
 
-# SVGA 资源优化（无损裁剪/去重/删死图 + WebP）
-bun run svga:webp input.svga output.svga --lossless
+# SVGA 资源优化（不传 --format 保留原格式；支持 webp / avif）
+bun run svga:optimize input.svga output.svga
+bun run svga:optimize input.svga output.svga --format webp --lossless
+bun run svga:optimize input.svga output.svga --format avif --quality 65
 ```
 
 ## 声明

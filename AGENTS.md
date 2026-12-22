@@ -3,8 +3,9 @@
 ## Project Overview
 
 `@anontokyo/svga-next` is a zero-dependency, browser-focused TypeScript library for playing SVGA animations on `HTMLCanvasElement`.
-It builds as an ESM-only Rslib library (`dist/svga-next.js`) with standalone declarations (`dist/svga-next.d.ts`) and exposes the public API from `src/index.ts`:
-`Player`, `SvgaLoader`, `loadSvga`, `parseSvga`, `terminateParser`, `SvgaCache`, and public types from `src/types.ts`.
+It builds as an ESM-only Rslib library (`dist/svga-next.js` and subpath `dist/optimizer.js`) with standalone declarations (`dist/svga-next.d.ts`, `dist/optimizer.d.ts`).
+The main entry `src/index.ts` exposes `Player`, `SvgaLoader`, `loadSvga`, `parseSvga`, `terminateParser`, `SvgaCache`, and public types from `src/types.ts`.
+The optional Bun subpath `src/optimizer/index.ts` (`@anontokyo/svga-next/optimizer`) exposes `optimizeSvga`, `optimizeSvgaFile`, and public types from `src/optimizer/types.ts` (with `sharp` externalized as an optional peer dependency).
 
 ## Tooling
 
@@ -46,7 +47,8 @@ bun run bench:browser
 - `src/parser/` contains internal inflation (`inflate.ts`), version detection (`version.ts`), MIME sniffing (`image-type.ts`), entity conversion (`frame-entity.ts`, `video-entity.ts`), and inline worker (`worker.ts`).
 - `src/player/` owns `Player` (`index.ts`), `Animator` (`animator.ts`), `Renderer` (`renderer.ts`), and `Path2D`-cached rendering (`path.ts`, `offscreen.canvas.render.ts`).
 - `src/proto/svga.proto` is the schema source of truth. `src/proto/schema.ts`, `src/proto/reader.ts`, and `src/proto/decode.ts` form the internal hand-written codec.
-- `scripts/` holds internal tooling: `check-proto.mjs`, `emit-dts.mjs`, `verify-dts.ts`, and `svga-to-webp.mjs` (all using native Bun APIs).
+- `src/optimizer/` implements the `@anontokyo/svga-next/optimizer` subpath (`types.ts`, `bun-env.d.ts`, `wire.ts`, `pipeline.ts`, `image.ts`, `index.ts`).
+- `scripts/` holds internal tooling: `check-proto.mjs`, `emit-dts.mjs`, `verify-dts.ts`, and `svga-optimize.mjs` (thin CLI wrapper around `src/optimizer/index.ts`).
 - `benchmarks/` holds reproducible CPU (`cpu-bench.mjs`) and real-browser CDP (`browser-bench.mjs`) benchmarks.
 - `docs/` is the Rspress v2 documentation site with interactive React demos and public SVGA assets in `docs/public/svga/`.
 - `dist/` and `doc_build/` are build outputs and should not be hand-edited.

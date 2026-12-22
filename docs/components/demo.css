@@ -38,6 +38,33 @@
   height: auto;
 }
 
+.svga-demo-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.svga-demo-grid-2 .svga-demo-card canvas {
+  max-height: 240px;
+}
+
+@media (max-width: 640px) {
+  .svga-demo-grid-2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.svga-delta-good {
+  color: #16a34a;
+  font-weight: 600;
+}
+
+.svga-delta-bad {
+  color: #e5484d;
+  font-weight: 600;
+}
+
 .svga-demo-grid-3 {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));

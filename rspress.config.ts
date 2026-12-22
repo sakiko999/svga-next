@@ -13,6 +13,7 @@ const bundleStats = distExists
 
 export default defineConfig({
   root: 'docs',
+  lang: 'zh',
   base: Bun.env.DOCS_BASE ?? '/',
   route: {
     exclude: ['components/**'],
@@ -28,29 +29,38 @@ export default defineConfig({
       },
     ],
     nav: [
-      { text: '快速开始', link: '/guide/getting-started' },
-      { text: '图层覆写', link: '/guide/layer-overrides' },
-      { text: '播放控制', link: '/guide/playback-control' },
-      { text: '加载与缓存', link: '/guide/loader-and-cache' },
-      { text: '性能基准', link: '/guide/benchmark' },
-      { text: 'API', link: '/api/reference' },
+      { text: '指南', link: '/guide/getting-started', activeMatch: '^/guide/' },
+      {
+        text: '工具与基准',
+        link: '/tools/optimizer',
+        activeMatch: '^/tools/',
+      },
+      { text: 'API', link: '/api/reference', activeMatch: '^/api/' },
     ],
     sidebar: {
       '/guide/': [
         {
-          text: '指南与在线示例',
+          text: '指南',
           items: [
             { text: '快速开始', link: '/guide/getting-started' },
             { text: '图层覆写与动态元素', link: '/guide/layer-overrides' },
             { text: '播放控制与音频', link: '/guide/playback-control' },
             { text: '加载器与缓存', link: '/guide/loader-and-cache' },
-            { text: '性能基准', link: '/guide/benchmark' },
+          ],
+        },
+      ],
+      '/tools/': [
+        {
+          text: '工具与基准',
+          items: [
+            { text: '资源优化', link: '/tools/optimizer' },
+            { text: '性能基准', link: '/tools/benchmark' },
           ],
         },
       ],
       '/api/': [
         {
-          text: '参考手册',
+          text: 'API 参考',
           items: [{ text: 'API Reference', link: '/api/reference' }],
         },
       ],
